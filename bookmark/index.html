@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bookmark Viewer</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            margin: 20px;
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+        }
+
+        h1, h2 {
+            color: #ffffff;
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .category {
+            margin-top: 20px;
+            background-color: #252525;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .site {
+            display: flex;
+            align-items: center;
+            margin-left: 20px;
+            margin-top: 10px;
+            padding: 8px;
+            background-color: #333333;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+
+        .site:hover {
+            background-color: #404040;
+        }
+
+        .site-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .site a {
+            text-decoration: none;
+            color: #64b5f6;
+            transition: color 0.2s;
+            flex-grow: 1;
+        }
+
+        .site a:hover {
+            color: #90caf9;
+        }
+
+        .add-button {
+            background-color: #2196f3;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+
+        .add-button:hover {
+            background-color: #1976d2;
+        }
+
+        .delete-button {
+            background-color: #d32f2f;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            cursor: pointer;
+            border-radius: 4px;
+            min-width: 24px;
+            font-size: 14px;
+            transition: background-color 0.2s;
+            margin-left: 8px;
+        }
+
+        .delete-button:hover {
+            background-color: #b71c1c;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #333333;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+
+        .confirm-button {
+            background-color: #d32f2f;
+            color: white;
+        }
+
+        .confirm-button:hover {
+            background-color: #b71c1c;
+        }
+
+        .cancel-button {
+            background-color: #666666;
+            color: white;
+        }
+
+        .cancel-button:hover {
+            background-color: #555555;
+        }
+
+        .draggable {
+            cursor: move;
+        }
+
+        .edit-button {
+            background-color: #ff9800;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            cursor: pointer;
+            border-radius: 4px;
+            min-width: 24px;
+            font-size: 14px;
+            transition: background-color 0.2s;
+            margin-left: 8px;
+        }
+
+        .edit-button:hover {
+            background-color: #fb8c00;
+        }
+
+        .form-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .form-modal-content {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #333333;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            min-width: 300px;
+        }
+
+        .form-group {
+            margin: 15px 0;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #e0e0e0;
+            font-size: 14px;
+        }
+
+        .form-modal input {
+            width: 100%;
+            padding: 8px;
+            margin: 0;
+            border: none;
+            border-radius: 4px;
+            background-color: #454545;
+            color: #e0e0e0;
+            box-sizing: border-box;
+        }
+
+        .form-modal input:focus {
+            outline: none;
+            background-color: #505050;
+        }
+
+        /* 드롭다운 메뉴 스타일 추가 */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-toggle {
+            background-color: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 24px;
+            color: #ffffff;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            background-color: #333333;
+            min-width: 120px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            border-radius: 4px;
+            z-index: 1;
+        }
+
+        .dropdown-menu button {
+            width: 100%;
+            padding: 8px 16px;
+            border: none;
+            background: none;
+            color: #e0e0e0;
+            text-align: left;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .dropdown-menu button:hover {
+            background-color: #404040;
+        }
+
+        .dropdown.active .dropdown-menu {
+            display: block;
+        }
+
+        /* 기존 버튼 스타일 제거 */
+        .edit-button, .delete-button {
+            display: none;
+        }
+
+        .move-up-button, .move-down-button {
+            background-color: #2196f3;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: background-color 0.2s;
+            margin-left: 8px;
+        }
+
+        .move-up-button:hover, .move-down-button:hover {
+            background-color: #1976d2;
+        }
+
+        .site-icon {
+            width: 16px;
+            height: 16px;
+            margin-right: 8px;
+        }
+
+        .site-details {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            width: 0;
+            min-width: 0;
+        }
+
+        .site-url {
+            font-size: 12px;
+            color: #a0a0a0;
+        }
+
+        .site-name, .site-url {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            width: 100%;
+        }
+
+        /* 로딩 인디케이터 스타일 */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #2196f3;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+            .header { flex-wrap: wrap; }
+        .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items:center; margin: 0 0 12px; }
+        .toolbar button { background:#353535; color:#eee; border:1px solid #555; border-radius:4px; padding:6px 10px; cursor:pointer; }
+        .toolbar button:disabled, .add-button:disabled { opacity:.5; cursor:not-allowed; }
+        #syncStatus { font-size:13px; color:#b7b7b7; margin: 8px 0 16px; overflow-wrap:anywhere; }
+        #syncStatus[data-error="true"] { color:#ffb4a9; }
+        #connectionPanel { padding:14px; background:#252525; border-radius:8px; margin-bottom:16px; }
+        #connectionPanel input[type=password] { width:min(100%,440px); box-sizing:border-box; background:#454545; color:#fff; border:1px solid #666; border-radius:4px; padding:8px; }
+        #connectionPanel p { margin:8px 0; font-size:13px; }
+        .site-icon { width:16px; height:16px; flex-shrink:0; color:#aaa; font-size:13px; }
+    </style>
+</head>
+<body>
+    <!-- 로딩 오버레이 추가 -->
+    <div class="loading-overlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <div class="header">
+        <h1>북마크</h1>
+        <button id="addCategory" class="add-button">카테고리 추가</button>
+    </div>
+        <div class="toolbar">
+        <button id="connectButton">GitHub 설정</button>
+        <button id="syncButton">동기화</button>
+        <button id="importButton">JSON 가져오기</button>
+        <button id="exportButton">JSON 내보내기</button>
+        <button id="emptyButton" hidden>빈 목록 시작</button>
+        <button id="discardButton" hidden>미동기화 변경 취소</button>
+    </div>
+    <section id="connectionPanel" hidden>
+        <p>비공개 저장소: hopkh/code-snippets · web/bookmark/bookmarks.json</p>
+        <p>저장소 Contents 읽기/쓰기 권한만 부여한 Fine-grained PAT를 입력하세요. 토큰은 GitHub에만 전송됩니다.</p>
+        <input id="tokenInput" type="password" autocomplete="off" placeholder="GitHub Personal Access Token">
+        <p><label><input id="rememberToken" type="checkbox"> 이 브라우저에 토큰 기억 (개인 기기에서만 사용)</label></p>
+        <div class="toolbar"><button id="saveToken">연결</button><button id="forgetToken">로그아웃 및 캐시 삭제</button></div>
+    </section>
+    <div id="syncStatus" role="status" aria-live="polite">북마크 불러오는 중...</div>
+    <input id="importFile" type="file" accept=".json,application/json" hidden>
+    <div id="categoryList"></div>
+
+    <!-- 템플릿 -->
+    <template id="categoryTemplate">
+        <div class="category">
+            <div class="category-header">
+                <h2></h2>
+                <div class="dropdown">
+                    <button class="dropdown-toggle">⋮</button>
+                    <div class="dropdown-menu">
+                        <button class="add-site">사이트 추가</button>
+                        <button class="edit-category">카테고리 수정</button>
+                        <button class="delete-category">카테고리 삭제</button>
+                        <button class="move-up">위로 이동</button>
+                        <button class="move-down">아래로 이동</button>
+                    </div>
+                </div>
+            </div>
+            <div class="site-list"></div>
+        </div>
+    </template>
+
+    <template id="siteTemplate">
+        <div class="site">
+            <div class="site-content">
+                <span class="site-icon" aria-hidden="true">◆</span>
+                <div class="site-details">
+                    <div class="site-name"></div>
+                    <div class="site-url"></div>
+                </div>
+                <div class="dropdown">
+                    <button class="dropdown-toggle">⋮</button>
+                    <div class="dropdown-menu">
+                        <button class="edit-site">수정</button>
+                        <button class="delete-site">삭제</button>
+                        <button class="move-up">위로 이동</button>
+                        <button class="move-down">아래로 이동</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- 모달 템플릿 -->
+    <template id="deleteModalTemplate">
+        <div id="deleteModal" class="modal">
+            <div class="modal-content">
+                <p id="deleteModalText">삭제하시겠습니까?</p>
+                <div class="modal-buttons">
+                    <button id="confirmDelete" class="modal-button confirm-button">확인</button>
+                    <button id="cancelDelete" class="modal-button cancel-button">취소</button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="formModalTemplate">
+        <div id="formModal" class="form-modal">
+            <div class="form-modal-content">
+                <h2 id="formModalTitle">제목</h2>
+                <div class="form-group">
+                    <label for="formModalInputName">이름</label>
+                    <input type="text" id="formModalInputName">
+                </div>
+                <div class="form-group" id="urlGroup">
+                    <label for="formModalInputUrl">URL</label>
+                    <input type="url" id="formModalInputUrl">
+                </div>
+                <div class="form-modal-buttons">
+                    <button id="saveForm" class="form-modal-button save-button">저장</button>
+                    <button id="cancelForm" class="form-modal-button cancel-button">취소</button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <script src="bookmark.js" defer></script>
+</body>
+</html>
